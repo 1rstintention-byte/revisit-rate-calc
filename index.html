@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>초진환자 재내원 관리</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;background:#f5f5f5;color:#1a1a1a}
+.app{max-width:900px;margin:0 auto;padding:1rem}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;background:#fff;padding:1rem 1.25rem;border-radius:12px;border:1px solid #e5e5e5}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #e5e5e5;margin-bottom:1.25rem;background:#fff;padding:0 1rem;border-radius:12px 12px 0 0;border:1px solid #e5e5e5;border-bottom:none}
+.tab{padding:10px 16px;font-size:13px;cursor:pointer;border:none;background:none;color:#666;border-bottom:2px solid transparent;margin-bottom:-1px;font-family:inherit}
+.tab.on{color:#1a1a1a;border-bottom-color:#1a1a1a;font-weight:500}
+.content{background:#fff;border:1px solid #e5e5e5;border-radius:0 0 12px 12px;padding:1.25rem;min-height:400px}
+.sec{display:none}.sec.on{display:block}
+.card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.fg{display:flex;flex-direction:column;gap:4px}
+label{font-size:12px;color:#666}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;background:#fff;color:#1a1a1a;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#666}
+textarea{resize:vertical;min-height:54px}
+.bp{background:#1a1a1a;color:#fff;border:none;padding:9px 18px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit}
+.bp:hover{background:#333}
+.bs{background:none;border:1px solid #ddd;color:#1a1a1a;padding:9px 18px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit}
+.bs:hover{background:#f5f5f5}
+.bd{background:none;border:1px solid #fca5a5;color:#dc2626;padding:5px 12px;border-radius:8px;font-size:12px;cursor:pointer}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1rem}
+.sc{background:#f9f9f9;border-radius:8px;padding:.75rem 1rem}
+.sl{font-size:12px;color:#888;margin-bottom:4px}
+.sv{font-size:24px;font-weight:500}
+.cg{color:#16a34a}.cw{color:#d97706}.cr{color:#dc2626}
+.dcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin-bottom:1rem}
+.dc{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:1rem}
+.rb{height:5px;border-radius:3px;background:#f0f0f0;margin-top:3px}
+.rf{height:5px;border-radius:3px}
+.wbtns{display:flex;gap:6px;align-items:center;margin-bottom:1rem;flex-wrap:wrap}
+.wb{padding:5px 12px;border:1px solid #ddd;border-radius:20px;font-size:12px;cursor:pointer;background:none;color:#666;font-family:inherit}
+.wb.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.ph{display:grid;grid-template-columns:1fr .6fr .55fr .75fr .75fr .75fr .75fr 1.1fr .9fr;gap:6px;padding:7px 8px;font-size:11px;color:#888;font-weight:500;border-bottom:1px solid #e5e5e5}
+.pr{display:grid;grid-template-columns:1fr .6fr .55fr .75fr .75fr .75fr .75fr 1.1fr .9fr;gap:6px;padding:9px 8px;font-size:12px;border-bottom:1px solid #f0f0f0;cursor:pointer;align-items:start}
+.pr:hover{background:#f9f9f9}
+.memo-panel{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:.75rem 1rem;margin-top:.5rem;display:none}
+.memo-panel.open{display:block}
+.memo-list{margin-bottom:.5rem}
+.memo-item{padding:5px 0;border-bottom:1px solid #fef3c7;font-size:12px;line-height:1.5}
+.memo-item:last-child{border-bottom:none}
+.memo-meta{font-size:11px;color:#92400e;margin-bottom:2px}
+.memo-input-row{display:flex;gap:6px;margin-top:.5rem}
+.pr:hover{background:#f9f9f9}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px}
+.bgun{background:#dbeafe;color:#1e40af}
+.bjab{background:#fef3c7;color:#92400e}
+.bok{background:#dcfce7;color:#166534}
+.bno{background:#fee2e2;color:#991b1b}
+.bwt{background:#f3f4f6;color:#6b7280}
+.bbl{background:#dbeafe;color:#1e40af}
+.upa{border:2px dashed #ddd;border-radius:12px;padding:2.5rem;text-align:center;cursor:pointer;color:#888;font-size:13px}
+.upa:hover{background:#f9f9f9}
+.upa.dragover{background:#eff6ff;border-color:#2563eb}
+.sbar{width:100%;margin-bottom:.75rem;padding:9px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit}
+.empty{text-align:center;padding:3rem;color:#888;font-size:13px}
+.msg{font-size:12px;margin-top:8px;color:#16a34a;display:none}
+.loading{text-align:center;padding:2rem;color:#888;font-size:13px}
+.sync{font-size:11px;color:#888;margin-left:8px}
+.sync.ok{color:#16a34a}
+.sync.err{color:#dc2626}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="topbar">
+  <div>
+    <div style="font-size:17px;font-weight:500">초진환자 재내원 관리</div>
+    <div style="font-size:12px;color:#888" id="dtxt"></div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span class="sync" id="syncMsg"></span>
+    <label style="font-size:12px;color:#666">진료의</label>
+    <select id="gdf" style="width:90px;font-size:12px" onchange="renderAll()"><option value="all">전체</option></select>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="sw('dash')">대시보드</button>
+  <button class="tab" onclick="sw('pts')">환자 목록</button>
+  <button class="tab" onclick="sw('reg')">환자 등록</button>
+  <button class="tab" onclick="sw('upl')">엑셀 업로드</button>
+  <button class="tab" onclick="sw('cfg')">설정</button>
+</div>
+
+<div class="content">
+<div id="dash" class="sec on">
+  <div class="wbtns" id="wbtns"></div>
+  <div class="sgrid" id="ostats"></div>
+  <div class="dcards" id="dstats"></div>
+  <div class="card">
+    <div style="font-size:13px;font-weight:500;margin-bottom:.75rem">주별 추이 (전체 한의원)</div>
+    <canvas id="tch" height="130"></canvas>
+  </div>
+</div>
+
+<div id="pts" class="sec">
+  <input class="sbar" placeholder="환자 이름 검색..." oninput="rPts(this.value)">
+  <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
+    <select id="pfd" style="width:108px;font-size:12px" onchange="rPts()"><option value="">진료의 전체</option></select>
+    <select id="pfw" style="width:140px;font-size:12px" onchange="rPts()"><option value="">주차 전체</option></select>
+    <select id="pfs" style="width:115px;font-size:12px" onchange="rPts()">
+      <option value="">상태 전체</option>
+      <option>진행</option><option>재진완료</option><option>삼진완료</option><option>이탈</option>
+    </select>
+    <select id="pfvt" style="width:105px;font-size:12px" onchange="rPts()">
+      <option value="">초진/재초진 전체</option>
+      <option value="초진">초진만</option>
+      <option value="재초진">재초진만</option>
+    </select>
+  </div>
+  <div id="missingDocAlert" style="display:none;background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:.6rem 1rem;margin-bottom:.75rem;font-size:12px;color:#92400e"></div>
+  <div class="ph"><span>이름</span><span>진료의</span><span>초진/재초진</span><span>초진일</span><span>재진일</span><span>삼진일</span><span>상태</span><span>치료계획</span><span>해피콜</span></div>
+  <div id="plist"><div class="loading">데이터 불러오는 중...</div></div>
+</div>
+
+<div id="reg" class="sec">
+  <div class="card">
+    <div style="font-size:15px;font-weight:500;margin-bottom:1rem" id="rtitle">신규 환자 등록</div>
+    <div class="g2">
+      <div class="fg"><label>환자 이름 *</label><input id="rn" placeholder="홍길동"></div>
+      <div class="fg"><label>담당 진료의 *</label><select id="rdr"><option value="">선택</option></select></div>
+      <div class="fg"><label>환자 구분</label><select id="rtp"><option>건보</option><option>자보</option></select></div>
+      <div class="fg"><label>초진/재초진</label><select id="rvt" onchange="updateVisitLabel()"><option>초진</option><option>재초진</option></select></div>
+      <div class="fg"><label>생년월일</label><input type="date" id="rbirth" placeholder="동명이인 구별용"></div>
+      <div class="fg"><label id="rd1label">초진일 *</label><input type="date" id="rd1"></div>
+      <div class="fg"><label>재진일</label><input type="date" id="rd2"></div>
+      <div class="fg"><label>삼진일</label><input type="date" id="rd3"></div>
+      <div class="fg"><label>치료 계획</label><input id="rpl" placeholder="예: 침+부항 10회"></div>
+      <div class="fg full"><label>특이사항</label><textarea id="rnt" placeholder="알레르기, 주의사항 등"></textarea></div>
+      <div class="fg full"><label>해피콜 내용</label><input id="rhc" placeholder="예: 2/2 후 재평가, 화수재진 등"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:1rem;align-items:center">
+      <button class="bp" onclick="savePt()">저장</button>
+      <button class="bs" onclick="clrReg()">초기화</button>
+      <button class="bd" id="delBtn" style="display:none;margin-left:auto" onclick="delPt()">이 환자 삭제</button>
+    </div>
+    <div class="msg" id="rmsg">저장되었습니다!</div>
+  </div>
+</div>
+
+<div id="upl" class="sec">
+  <div class="card">
+    <div style="font-size:15px;font-weight:500;margin-bottom:.5rem">오케이차트 엑셀 업로드</div>
+      <div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:.5rem .75rem;margin-bottom:.75rem;font-size:11px;color:#166534">
+        🔒 <b>개인정보 보호:</b> 이름·진료일·담당의·생년월일만 추출하며, 나머지 개인정보(전화번호·주소 등)는 즉시 폐기됩니다. 파일 자체는 서버에 전송되지 않습니다.
+      </div>
+    <p style="font-size:12px;color:#888;margin-bottom:1rem">오케이차트에서 내보낸 엑셀 파일을 올리면 초진 환자를 자동 등록하고 재진·삼진일도 매칭합니다. 재초진 환자는 <b>환자 등록 탭</b>에서 먼저 수동 등록 후 엑셀 업로드 하세요.</p>
+    <div class="upa" id="dropZone" onclick="document.getElementById('fi').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="onDrop(event)">
+      <div style="font-size:22px;margin-bottom:6px">↑</div>
+      <div style="font-weight:500;margin-bottom:4px">클릭하거나 파일을 여기에 드래그</div>
+      <div style="font-size:11px;color:#aaa">.xlsx .xls .csv 지원</div>
+      <input type="file" id="fi" accept=".xlsx,.xls,.csv" style="display:none" multiple onchange="doUp(this)">
+    </div>
+    <div id="ures" style="margin-top:.75rem;font-size:13px"></div>
+  </div>
+  <div class="card">
+    <div style="font-size:13px;font-weight:500;margin-bottom:.5rem">컬럼 매핑</div>
+    <p style="font-size:12px;color:#888;margin-bottom:.75rem">오케이차트 엑셀의 헤더 이름을 확인 후 맞게 수정하세요.</p>
+    <div class="g2">
+      <div class="fg"><label>환자명 컬럼</label><input id="cn" value="이름"></div>
+      <div class="fg"><label>진료일 컬럼</label><input id="cd" value="진료일"></div>
+      <div class="fg"><label>담당의 컬럼</label><input id="cdr2" value="주치의"></div>
+      <div class="fg"><label>등록일 컬럼 (초진 판별용)</label><input id="creg" value="등록일"></div>
+      <div class="fg"><label>생년월일 컬럼 (동명이인 구별용)</label><input id="cbirth" value="생일"></div>
+    </div>
+  </div>
+</div>
+
+<div id="cfg" class="sec">
+  <div class="card">
+    <div style="font-size:15px;font-weight:500;margin-bottom:.75rem">원장님 등록</div>
+    <div style="display:flex;gap:8px;margin-bottom:1rem">
+      <input id="ndr" placeholder="이름 (예: 김)" style="width:140px">
+      <button class="bp" onclick="addDr()">추가</button>
+    </div>
+    <div id="drlist"></div>
+  </div>
+  <div class="card">
+    <div style="font-size:15px;font-weight:500;margin-bottom:.75rem">재내원 기준</div>
+    <div class="g2">
+      <div class="fg"><label>재진률 기준 — 초진 후 며칠 이내</label><input type="number" id="srd" value="21" min="1" max="90"></div>
+      <div class="fg"><label>삼진률 기준 — 초진 후 며칠 이내</label><input type="number" id="std" value="21" min="1" max="90"></div>
+      <div class="fg full"><label>재초진 기준 공백일 — 엑셀 업로드 시 이 기간 이상 공백이면 재진/삼진 매칭에서 제외 (기본: 90일)</label><input type="number" id="sgap" value="90" min="1" max="730"></div>
+    </div>
+    <button class="bp" style="margin-top:.75rem" onclick="saveCfg()">저장</button>
+    <div class="msg" id="cmsg">설정 저장됨!</div>
+  </div>
+</div>
+</div>
+</div>
+
+<!-- Firebase 설정 파일 (GitHub에 올리지 마세요 — .gitignore에 추가) -->
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+
+<!-- ★ Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+
+// Firebase 설정은 config.js 에서 로드됩니다
+// (window.FIREBASE_CONFIG 로 주입됨)
+const firebaseConfig = (typeof window.FIREBASE_CONFIG !== 'undefined')
+  ? window.FIREBASE_CONFIG
+  : {};
+
+var firebaseOk = false;
+var db = null;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+  firebaseOk = true;
+} catch(e) {
+  console.warn('Firebase 초기화 실패 - 로컬 모드로 동작합니다:', e.message);
+}
+
+var S = { patients: [], doctors: ['김성민','강시영','이미지'], cfg: { rd: 21, td: 21, gap: 90 } };
+var selWk = null, tch = null, eidx = null;
+
+function syncMsg(txt, ok) {
+  var el = document.getElementById('syncMsg');
+  el.textContent = txt;
+  el.className = 'sync ' + (ok ? 'ok' : ok === false ? 'err' : '');
+  if (ok !== undefined) setTimeout(function(){ el.textContent = ''; }, 3000);
+}
+
+// 실시간 동기화 (Firebase 연결 시)
+if (firebaseOk) {
+  db.collection('patients').onSnapshot(function(snap) {
+    S.patients = [];
+    snap.forEach(function(d) { S.patients.push(Object.assign({ _id: d.id }, d.data())); });
+    renderAll();
+  });
+  db.doc('config/main').onSnapshot(function(snap) {
+    if (snap.exists()) {
+      var d = snap.data();
+      S.doctors = d.doctors || S.doctors;
+      S.cfg = d.cfg || S.cfg;
+      renderAll();
+    }
+  });
+} else {
+  // 로컬 모드: 바로 렌더링
+  renderAll();
+}
+
+async function persist() {
+  if (!firebaseOk) { renderAll(); return; }
+  try {
+    await db.doc('config/main').set({ doctors: S.doctors, cfg: S.cfg });
+  } catch(e) { syncMsg('저장 오류', false); }
+}
+
+async function savePtDB(pt) {
+  if (!firebaseOk) {
+    // 로컬 모드
+    var id = pt._id || ('pt_' + Date.now());
+    pt._id = id;
+    var idx = S.patients.findIndex(function(p){ return p._id === id; });
+    if (idx >= 0) S.patients[idx] = pt; else S.patients.push(pt);
+    renderAll();
+    return;
+  }
+  syncMsg('저장 중...');
+  try {
+    var id = pt._id || ('pt_' + Date.now());
+    pt._id = id;
+    await db.collection('patients').doc(id).set(pt);
+    syncMsg('저장됨', true);
+  } catch(e) { syncMsg('저장 오류', false); }
+}
+
+async function delPtDB(id) {
+  if (!firebaseOk) {
+    S.patients = S.patients.filter(function(p){ return p._id !== id; });
+    renderAll();
+    return;
+  }
+  try { await db.collection('patients').doc(id).delete(); syncMsg('삭제됨', true); }
+  catch(e) { syncMsg('삭제 오류', false); }
+}
+
+// 전역 함수 등록
+window._db = { savePtDB, delPtDB, persist, S };
+
+function getWk(ds) {
+  if (!ds) return null;
+  var d = new Date(ds), dy = d.getDay(), diff = d.getDate() - dy + (dy === 0 ? -6 : 1);
+  var mon = new Date(d); mon.setDate(diff);
+  var y = mon.getFullYear(), jan = new Date(y, 0, 1);
+  var wn = Math.ceil(((mon - jan) / 86400000 + jan.getDay() + 1) / 7);
+  return '' + y + String(wn).padStart(2, '0');
+}
+window.getWk = getWk;
+
+function wkLabel(w) {
+  if (!w) return '';
+  var y = parseInt(w.slice(0,4)), wn = parseInt(w.slice(4));
+  var jan = new Date(y,0,1), dow = jan.getDay()||7;
+  var fm = new Date(jan); fm.setDate(jan.getDate()+(dow<=4?1-dow:8-dow));
+  var mon = new Date(fm); mon.setDate(fm.getDate()+(wn-1)*7);
+  var sun = new Date(mon); sun.setDate(mon.getDate()+6);
+  return (mon.getMonth()+1)+'/'+mon.getDate()+'~'+(sun.getMonth()+1)+'/'+sun.getDate();
+}
+window.wkLabel = wkLabel;
+
+function allWks() {
+  var s = new Set();
+  S.patients.forEach(function(p){ if(p.d1) s.add(getWk(p.d1)); });
+  return Array.from(s).sort().reverse();
+}
+
+function getSt(p) {
+  if (!p.d1) return '진행';
+  var d1 = new Date(p.d1), dl = new Date(d1); dl.setDate(dl.getDate()+(S.cfg.rd||21));
+  if (p.d3) return '삼진완료';
+  if (p.d2) return '재진완료';
+  if (new Date() > dl) return '이탈';
+  return '진행';
+}
+
+function calcR(pts) {
+  var t = pts.length; if (!t) return {t:0,rr:0,tr:0,dr:0};
+  var rv = pts.filter(function(p){return p.d2;}).length;
+  var th = pts.filter(function(p){return p.d3;}).length;
+  var dr = pts.filter(function(p){return getSt(p)==='이탈';}).length;
+  return {t:t, rr:Math.round(rv/t*100), tr:Math.round(th/t*100), dr:Math.round(dr/t*100)};
+}
+
+function fPts(wk, doc2) {
+  var p = S.patients.slice();
+  if (doc2 && doc2 !== 'all') p = p.filter(function(x){return x.doc===doc2;});
+  if (wk) p = p.filter(function(x){return getWk(x.d1)===wk;});
+  return p;
+}
+
+function col(r){ return r>=60?'#16a34a':r>=30?'#d97706':'#dc2626'; }
+function cls(r){ return r>=60?'cg':r>=30?'cw':'cr'; }
+
+window.renderAll = function() {
+  // 2년 초과 데이터 자동 삭제
+  var twoYearsAgo = new Date();
+  twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
+  var cutoff = twoYearsAgo.toISOString().slice(0,10);
+  var toDelete = S.patients.filter(function(p){
+    var lastDate = p.d3 || p.d2 || p.d1 || '';
+    return lastDate && lastDate < cutoff;
+  });
+  if (toDelete.length > 0) {
+    toDelete.forEach(function(p) {
+      S.patients = S.patients.filter(function(x){ return x._id !== p._id; });
+      if (firebaseOk && p._id) {
+        db.collection('patients').doc(p._id).delete().catch(function(){});
+      }
+    });
+    console.log('[자동삭제] 2년 초과 환자 '+toDelete.length+'명 삭제됨');
+  }
+  var wks = allWks(); if (!selWk && wks.length) selWk = wks[0];
+  rWkBtns(); rDash(); rPts(); rDDs(); rDrList();
+  document.getElementById('srd').value = S.cfg.rd;
+  document.getElementById('std').value = S.cfg.td;
+  document.getElementById('sgap').value = S.cfg.gap || 90;
+};
+
+function rWkBtns() {
+  var wks = allWks().slice(0,10).reverse(), c = document.getElementById('wbtns');
+  c.innerHTML = '<span style="font-size:12px;color:#888">주차 선택:</span>';
+  wks.forEach(function(w){
+    var b = document.createElement('button'); b.className='wb'+(w===selWk?' on':'');
+    b.textContent = wkLabel(w);
+    b.onclick = function(){ selWk=w; rWkBtns(); rDash(); };
+    c.appendChild(b);
+  });
+}
+
+function rDash() {
+  var df = document.getElementById('gdf').value;
+  var pts = fPts(selWk, df), r = calcR(pts);
+  var reinitCnt = fPts(selWk, df).filter(function(p){ return p.vt==='재초진'; }).length;
+  var initCnt = r.t - reinitCnt;
+  document.getElementById('ostats').innerHTML =
+    '<div class="sc"><div class="sl">초진</div><div class="sv">'+initCnt+'명</div></div>'+
+    '<div class="sc"><div class="sl">재초진</div><div class="sv" style="color:#d97706">'+reinitCnt+'명</div></div>'+
+    '<div class="sc"><div class="sl">재진률</div><div class="sv '+cls(r.rr)+'">'+r.rr+'%</div></div>'+
+    '<div class="sc"><div class="sl">삼진률</div><div class="sv '+cls(r.tr)+'">'+r.tr+'%</div></div>'+
+    '<div class="sc"><div class="sl">이탈률</div><div class="sv '+(r.dr>30?'cr':'cg')+'">'+r.dr+'%</div></div>';
+  var dc = document.getElementById('dstats'); dc.innerHTML='';
+  var drs = df==='all' ? S.doctors : [df];
+  drs.forEach(function(d){
+    var dp = fPts(selWk, d), dr = calcR(dp);
+    var el = document.createElement('div'); el.className='dc';
+    el.innerHTML =
+      '<div style="font-size:14px;font-weight:500;margin-bottom:4px">'+d+' 원장</div>'+
+      '<div style="font-size:11px;color:#888;margin-bottom:10px">초진 '+dr.t+'명</div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px"><span style="color:#888">재진률</span><span style="font-weight:500;color:'+col(dr.rr)+'">'+dr.rr+'%</span></div>'+
+      '<div class="rb"><div class="rf" style="width:'+dr.rr+'%;background:'+col(dr.rr)+'"></div></div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;margin-bottom:2px"><span style="color:#888">삼진률</span><span style="font-weight:500;color:'+col(dr.tr)+'">'+dr.tr+'%</span></div>'+
+      '<div class="rb"><div class="rf" style="width:'+dr.tr+'%;background:'+col(dr.tr)+'"></div></div>'+
+      '<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;margin-bottom:2px"><span style="color:#888">이탈률</span><span style="font-weight:500;color:'+(dr.dr>30?'#dc2626':'#16a34a')+'">'+dr.dr+'%</span></div>';
+    dc.appendChild(el);
+  });
+  rTrend();
+}
+
+function rTrend() {
+  var wks = allWks().slice(0,13).reverse();
+  var labels = wks.map(wkLabel);
+  var rv = wks.map(function(w){return calcR(fPts(w,null)).rr;});
+  var th = wks.map(function(w){return calcR(fPts(w,null)).tr;});
+  var ctx = document.getElementById('tch').getContext('2d');
+  if (tch) tch.destroy();
+  tch = new Chart(ctx, {type:'line', data:{labels:labels, datasets:[
+    {label:'재진률', data:rv, borderColor:'#16a34a', backgroundColor:'rgba(22,163,74,0.07)', tension:.3, pointRadius:4},
+    {label:'삼진률', data:th, borderColor:'#2563eb', backgroundColor:'rgba(37,99,235,0.07)', tension:.3, pointRadius:4}
+  ]}, options:{responsive:true, plugins:{legend:{labels:{font:{size:11},boxWidth:10}}},
+    scales:{y:{min:0,max:100,ticks:{callback:function(v){return v+'%';},font:{size:10}},grid:{color:'rgba(0,0,0,0.05)'}},
+    x:{ticks:{font:{size:10}},grid:{display:false}}}}});
+}
+
+window.rPts = function(q) {
+  // 진료의 누락 환자 감지
+  var missing = S.patients.filter(function(p){ return !p.doc || p.doc.trim()===''; });
+  var alertEl = document.getElementById('missingDocAlert');
+  if(alertEl){
+    // 미등록 주치의도 누락과 동일하게 수정 안내
+    var needFix = S.patients.filter(function(p){
+      return !p.doc || p.doc.trim()==='' || !S.doctors.includes(p.doc);
+    });
+    if(needFix.length > 0){
+      var links = needFix.map(function(p){
+        var ri = S.patients.indexOf(p);
+        var label = (!p.doc||p.doc.trim()==='') ? '누락' : p.doc+'(미등록)';
+        return '<a href="#" onclick="editPt('+ri+');return false;" style="color:#92400e;font-weight:500;text-decoration:underline">'+escHtml(p.name)+'['+label+']</a>';
+      }).join(', ');
+      alertEl.style.display='block';
+      alertEl.innerHTML='⚠️ 진료의 확인 필요 '+needFix.length+'명: '+links+' — 클릭하여 수정해 주세요';
+    } else {
+      alertEl.style.display='none';
+    }
+  }
+  var nq = (q || document.querySelector('#pts .sbar')?.value || '').trim();
+  var dq = document.getElementById('pfd').value||'';
+  var wq = document.getElementById('pfw').value||'';
+  var sq = document.getElementById('pfs').value||'';
+  var pts = S.patients.slice();
+  if (nq) pts = pts.filter(function(p){return p.name.includes(nq);});
+  if (dq) pts = pts.filter(function(p){return p.doc===dq;});
+  if (wq) pts = pts.filter(function(p){return getWk(p.d1)===wq;});
+  if (sq) pts = pts.filter(function(p){return getSt(p)===sq;});
+  var vtq = document.getElementById('pfvt') ? document.getElementById('pfvt').value : '';
+  if (vtq) pts = pts.filter(function(p){return (p.vt||'초진')===vtq;});
+  // 초진일 오름차순 정렬
+  pts.sort(function(a,b){ return (a.d1||'') < (b.d1||'') ? -1 : (a.d1||'') > (b.d1||'') ? 1 : 0; });
+  var c = document.getElementById('plist');
+  if (!pts.length) { c.innerHTML='<div class="empty">해당하는 환자가 없습니다.</div>'; return; }
+  c.innerHTML = pts.map(function(p){
+    var st = getSt(p);
+    var bc = st==='삼진완료'?'bok':st==='재진완료'?'bbl':st==='이탈'?'bno':'bwt';
+    var ri = S.patients.indexOf(p);
+    var memos = p.memos || [];
+    var lastMemo = memos.length ? memos[memos.length-1] : null;
+    var memoRows = memos.map(function(m){
+      return '<div class="memo-item"><div class="memo-meta">'+m.date+' · '+m.author+'</div>'+escHtml(m.text)+'</div>';
+    }).join('');
+    return '<div id="prow_'+ri+'" style="border-bottom:1px solid #f0f0f0">'+
+      '<div class="pr" onclick="toggleMemo('+ri+', event)">'+
+        '<span style="font-weight:500">'+escHtml(p.name)+(memos.length?'<span style="font-size:10px;color:#d97706;margin-left:4px">💬'+memos.length+'</span>':'')+(p.birth?'<span style="font-size:10px;color:#aaa;margin-left:3px">('+p.birth+')</span>':'')+'</span>'+
+        '<span>'+(p.doc||'-')+'</span>'+
+        '<span><span class="badge '+(p.vt==='재초진'?'bjab':'bgun')+'">'+(p.vt||'초진')+'</span></span>'+
+        '<span>'+(p.d1||'-')+'</span><span>'+(p.d2||'-')+'</span><span>'+(p.d3||'-')+'</span>'+
+        '<span><span class="badge '+bc+'">'+st+'</span></span>'+
+        '<span style="font-size:11px;color:#555">'+(p.plan?escHtml(p.plan):'-')+'</span>'+
+        '<span style="font-size:11px;color:#555">'+(p.hc?escHtml(p.hc):'-')+'</span>'+
+      '</div>'+
+      '<div class="memo-panel" id="memo_'+ri+'">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem">'+
+          '<span style="font-size:12px;font-weight:500;color:#92400e">📝 메모</span>'+
+          '<button class="bs" style="font-size:11px;padding:3px 10px" onclick="editPt('+ri+')">환자 정보 수정</button>'+
+        '</div>'+
+        '<div class="memo-list" id="memolist_'+ri+'">'+(memoRows||'<div style="font-size:12px;color:#aaa">메모 없음</div>')+'</div>'+
+        '<div class="memo-input-row">'+
+          '<input id="memoinput_'+ri+'" placeholder="메모 입력..." style="flex:1;font-size:12px;padding:6px 8px">'+
+          '<input id="memoauthor_'+ri+'" placeholder="작성자" style="width:70px;font-size:12px;padding:6px 8px">'+
+          '<button class="bp" style="font-size:12px;padding:6px 12px;white-space:nowrap" onclick="addMemo('+ri+')">추가</button>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+};
+
+function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+window.toggleMemo = function(ri, e) {
+  var panel = document.getElementById('memo_'+ri);
+  if (!panel) return;
+  var isOpen = panel.classList.contains('open');
+  // 다른 열린 패널 닫기
+  document.querySelectorAll('.memo-panel.open').forEach(function(el){ el.classList.remove('open'); });
+  if (!isOpen) panel.classList.add('open');
+};
+
+window.addMemo = async function(ri) {
+  var inp = document.getElementById('memoinput_'+ri);
+  var auth = document.getElementById('memoauthor_'+ri);
+  var txt = inp.value.trim();
+  if (!txt) return;
+  var p = S.patients[ri];
+  if (!p.memos) p.memos = [];
+  var now = new Date();
+  var dateStr = now.getFullYear()+'-'+(now.getMonth()+1).toString().padStart(2,'0')+'-'+now.getDate().toString().padStart(2,'0')+' '+(now.getHours()).toString().padStart(2,'0')+':'+(now.getMinutes()).toString().padStart(2,'0');
+  p.memos.push({ text: txt, author: auth.value.trim()||'익명', date: dateStr });
+  await savePtDB(p);
+  inp.value = '';
+};
+
+function rDDs() {
+  ['rdr','pfd','gdf'].forEach(function(id){
+    var el = document.getElementById(id); if(!el) return;
+    var cur = el.value;
+    el.innerHTML = id==='gdf'?'<option value="all">전체</option>':id==='pfd'?'<option value="">진료의 전체</option>':'<option value="">선택</option>';
+    S.doctors.forEach(function(d){ var o=document.createElement('option'); o.value=d; o.textContent=d+(id==='rdr'?' 원장':''); el.appendChild(o); });
+    if(cur) el.value=cur;
+  });
+  var fw = document.getElementById('pfw');
+  if(fw){ var cur=fw.value; fw.innerHTML='<option value="">주차 전체</option>'; allWks().forEach(function(w){var o=document.createElement('option');o.value=w;o.textContent=wkLabel(w);fw.appendChild(o);}); if(cur)fw.value=cur; }
+}
+
+function rDrList() {
+  var c = document.getElementById('drlist'); if(!c) return;
+  c.innerHTML = S.doctors.map(function(d,i){
+    return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f0f0f0">'+
+      '<span style="font-size:13px;flex:1">'+d+' 원장</span>'+
+      '<button class="bd" onclick="rmDr('+i+')">삭제</button></div>';
+  }).join('');
+}
+
+window.editPt = function(i) {
+  var p = S.patients[i]; eidx = i;
+  document.getElementById('rtitle').textContent = '환자 정보 수정';
+  document.getElementById('rn').value = p.name||'';
+  document.getElementById('rdr').value = p.doc||'';
+  document.getElementById('rtp').value = p.tp||'건보';
+  document.getElementById('rvt').value = p.vt||'초진';
+  document.getElementById('rbirth').value = p.birth||'';
+  document.getElementById('rd1').value = p.d1||'';
+  document.getElementById('rd2').value = p.d2||'';
+  document.getElementById('rd3').value = p.d3||'';
+  document.getElementById('rpl').value = p.plan||'';
+  document.getElementById('rnt').value = p.note||'';
+  document.getElementById('rhc').value = p.hc||'';
+  document.getElementById('delBtn').style.display = 'inline-block';
+  sw('reg');
+};
+
+window.savePt = async function() {
+  var name = document.getElementById('rn').value.trim();
+  var d1 = document.getElementById('rd1').value;
+  if (!name) { alert('환자 이름을 입력하세요'); return; }
+  if (!d1) { alert('초진일을 입력하세요'); return; }
+  var base = eidx !== null ? S.patients[eidx] : {};
+  var pt = Object.assign({}, base, {
+    name, doc: document.getElementById('rdr').value,
+    tp: document.getElementById('rtp').value, vt: document.getElementById('rvt').value,
+    d1, d2: document.getElementById('rd2').value, d3: document.getElementById('rd3').value,
+    plan: document.getElementById('rpl').value.trim(), note: document.getElementById('rnt').value.trim(), hc: document.getElementById('rhc').value.trim(),
+    birth: document.getElementById('rbirth').value || '',
+    memos: base.memos || [],
+    at: new Date().toISOString()
+  });
+  await savePtDB(pt);
+  clrReg();
+  var m = document.getElementById('rmsg'); m.style.display='block'; setTimeout(function(){m.style.display='none';},2000);
+};
+
+window.delPt = async function() {
+  if (eidx===null) return;
+  var p = S.patients[eidx];
+  if (!confirm(p.name+' 환자를 삭제하시겠습니까?')) return;
+  await delPtDB(p._id);
+  clrReg(); sw('pts');
+};
+
+function updateVisitLabel() {
+  var vt = document.getElementById('rvt').value;
+  var lbl = document.getElementById('rd1label');
+  if (lbl) lbl.textContent = (vt === '재초진') ? '재내원 시작일 *' : '초진일 *';
+}
+
+window.clrReg = function() {
+  ['rn','rbirth','rd1','rd2','rd3','rpl','rnt','rhc'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('rtp').value='건보'; document.getElementById('rvt').value='초진';
+  document.getElementById('rdr').value='';
+  eidx=null; document.getElementById('rtitle').textContent='신규 환자 등록';
+  document.getElementById('delBtn').style.display='none';
+};
+
+window.addDr = function() {
+  var v = document.getElementById('ndr').value.trim();
+  if (!v) { alert('이름을 입력하세요'); return; }
+  if (S.doctors.includes(v)) { alert('이미 등록된 이름입니다'); return; }
+  S.doctors.push(v);
+  document.getElementById('ndr').value='';
+  if (firebaseOk) persist();
+  rDDs();
+  rDrList();
+  rDash();
+};
+
+window.rmDr = function(i) {
+  if (!confirm(S.doctors[i]+' 원장을 삭제하시겠습니까?')) return;
+  S.doctors.splice(i,1);
+  if (firebaseOk) persist();
+  rDDs();
+  rDrList();
+  rDash();
+};
+
+window.saveCfg = function() {
+  S.cfg.rd = parseInt(document.getElementById('srd').value)||21;
+  S.cfg.td = parseInt(document.getElementById('std').value)||21;
+  S.cfg.gap = parseInt(document.getElementById('sgap').value)||90;
+  if (firebaseOk) persist();
+  var m = document.getElementById('cmsg'); m.style.display='block'; setTimeout(function(){m.style.display='none';},2000);
+};
+
+window.clrAll = async function() {
+  if (!confirm('모든 환자 데이터를 삭제하시겠습니까?')) return;
+  for (var p of S.patients) { await delPtDB(p._id); }
+};
+
+// 파일 한 개 처리 함수 (Promise 반환)
+// ── 파일 1개 처리: 동기적으로 계산, toAdd/toUpdate 반환 ──
+// ── 파일 읽기 (Promise) ──
+function readFileAsRows(file) {
+  return new Promise(function(resolve) {
+    var reader = new FileReader();
+    reader.onerror = function() { resolve([]); };
+    reader.onload = function(ev) {
+      try {
+        var wb = XLSX.read(ev.target.result, {type:'array', cellDates:true});
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var allRows = XLSX.utils.sheet_to_json(ws, {raw:false});
+        // ── 개인정보 보호: 필요한 컬럼만 추출, 나머지 즉시 폐기 ──
+        var cn   = document.getElementById('cn').value   || '이름';
+        var cd   = document.getElementById('cd').value   || '진료일';
+        var cdr2 = document.getElementById('cdr2').value || '주치의';
+        var creg = document.getElementById('creg').value || '등록일';
+        var cbirth = document.getElementById('cbirth').value || '생일';
+        var safeRows = allRows.map(function(row) {
+          return {
+            _name:  row[cn]    || '',
+            _date:  row[cd]    || '',
+            _doc:   row[cdr2]  || '',
+            _reg:   row[creg]  || '',
+            _birth: row[cbirth]|| ''
+          };
+        });
+        allRows = null; // 원본 즉시 폐기
+        resolve(safeRows);
+      } catch(e) { resolve([]); }
+      finally {
+        // 파일 input 초기화로 메모리 해제 유도
+        var fi = document.getElementById('fi');
+        if (fi) fi.value = '';
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+window.onDrop = function(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('dragover');
+  if (e.dataTransfer.files.length) window.doUp({files: e.dataTransfer.files});
+};
+
+window.doUp = async function(input) {
+  var files = Array.from(input.files || []);
+  if (!files.length) return;
+
+  var uresEl = document.getElementById('ures');
+  var gapDays = S.cfg.gap || 90;
+
+  function toDs(raw) {
+    if (!raw) return '';
+    var s = raw.toString().trim();
+    var p = new Date(s);
+    return isNaN(p) ? s.replace(/\./g,'-').slice(0,10) : p.toISOString().slice(0,10);
+  }
+
+  // ── 1. 파일 순서대로 읽어서 rows 합치기 (개인정보 필드만 추출된 상태) ──
+  var allRows = [];
+  for (var i = 0; i < files.length; i++) {
+    uresEl.innerHTML = '<span style="color:#888">⏳ 읽는 중 ('+(i+1)+'/'+files.length+'): '+files[i].name+'</span>';
+    var rows = await readFileAsRows(files[i]);
+    allRows = allRows.concat(rows);
+  }
+
+  uresEl.innerHTML = '<span style="color:#888">⏳ '+allRows.length+'행 분석 중...</span>';
+
+  // ── 2. 환자별 진료일 그룹핑 ──
+  var visits = {};
+  allRows.forEach(function(row) {
+    var name  = row._name.toString().trim();
+    var dr    = row._doc.toString().trim();
+    var ds    = toDs(row._date);
+    var reg   = toDs(row._reg);
+    var birth = toDs(row._birth);
+    if (!name || !ds) return;
+    var key = name + '|' + birth; // 동명이인 구별: 이름+생년월일
+    if (!visits[key]) visits[key] = {name:name, doc:dr, reg:reg, birth:birth, dates:[]};
+    if (!visits[key].dates.includes(ds)) visits[key].dates.push(ds);
+    if (reg) visits[key].reg = reg;
+    if (dr) visits[key].doc = dr;
+  });
+
+  // ── 3. 기존 환자 맵 ──
+  var byKey = {}, byName = {};
+  S.patients.forEach(function(p) {
+    // 동명이인 구별: 이름+생년월일
+    var k = p.name+'|'+(p.birth||'');
+    if (!byKey[k]) byKey[k] = [];
+    byKey[k].push(p);
+    if (!byName[p.name]) byName[p.name] = [];
+    byName[p.name].push(p);
+  });
+
+  var toAdd = [], toUpdate = [], added = 0, updated = 0, skipped = 0;
+  var unknownDrs = new Set();
+
+  // ── 4. 환자별 처리 ──
+  Object.keys(visits).forEach(function(key) {
+    var v = visits[key];
+    v.dates.sort();
+    if (v.doc && !S.doctors.includes(v.doc)) unknownDrs.add(v.doc);
+
+    var exList = byKey[v.name+'|'+(v.birth||'')] || byName[v.name] || [];
+    // 이 엑셀에 등록일==진료일인 날짜가 있으면 초진/재초진 시작일
+    var initDate = v.reg ? v.dates.find(function(d){ return d === v.reg; }) : null;
+    var isNew = !!initDate && exList.length === 0;
+    var isExisting = exList.length > 0;
+
+    if (isNew) {
+      // 완전 신규: 날짜 순서대로 d1/d2/d3 배정
+      var sd = v.dates.slice().sort();
+      toAdd.push({name:v.name, doc:v.doc, tp:'건보', vt:'초진', birth:v.birth||'',
+        d1:sd[0]||'', d2:sd[1]||'', d3:sd[2]||'',
+        plan:'', note:'', at:new Date().toISOString()});
+      added++;
+      if (sd[1]) updated++;
+      if (sd[2]) updated++;
+    } else if (isExisting) {
+      var lc = exList[exList.length - 1];
+      var lv = lc.d3 || lc.d2 || lc.d1;
+      v.dates.forEach(function(ds) {
+        if (!ds || ds <= (lc.d1||'')) return;
+        var diff = lv ? Math.floor((new Date(ds) - new Date(lv)) / 86400000) : 0;
+        if (diff >= gapDays) {
+          // 재초진은 수동 등록 — 건너뜀 (환자등록 탭에서 직접 등록 후 엑셀 재업로드)
+          skipped++;
+        } else if (!lc.d2 && ds > (lc.d1||'')) {
+          lc.d2 = ds; lv = ds;
+          if (!toAdd.includes(lc)) toUpdate.push(lc);
+          updated++;
+        } else if (lc.d2 && !lc.d3 && ds > lc.d2) {
+          lc.d3 = ds; lv = ds;
+          if (!toAdd.includes(lc)) toUpdate.push(lc);
+          updated++;
+        } else {
+          skipped++;
+        }
+      });
+      // 재초진은 수동 등록 후 엑셀 재업로드로 재진/삼진 자동 매칭
+    } else {
+      // 기존 환자 없고 초진일도 없음 → 건너뜀
+      skipped += v.dates.length;
+    }
+  });
+
+  // ── 5. 저장 ──
+  if (firebaseOk) {
+    var batch = db.batch();
+    toAdd.forEach(function(pt) {
+      var id = 'pt_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+      pt._id = id;
+      batch.set(db.collection('patients').doc(id), pt);
+    });
+    toUpdate.forEach(function(pt) {
+      if (pt._id) batch.set(db.collection('patients').doc(pt._id), pt);
+    });
+    await batch.commit();
+  } else {
+    toAdd.forEach(function(pt) {
+      pt._id = 'pt_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
+      S.patients.push(pt);
+    });
+  }
+  renderAll();
+
+  // ── 6. 완료 메시지 ──
+  var msg = '✅ 완료 ('+files.length+'개 파일): 신규 '+added+'명 등록';
+  if (updated) msg += ', '+updated+'명 업데이트';
+  if (skipped) msg += ', '+skipped+'건 건너뜀';
+  if (unknownDrs.size > 0) {
+    msg += '<br>⚠️ 확인 필요한 주치의: <b>'+Array.from(unknownDrs).join(', ')+'</b> — 환자 목록에서 클릭하여 수정해 주세요';
+  }
+  uresEl.innerHTML = '<span style="color:#16a34a">'+msg+'</span>';
+};
+
+// sw는 하단에 전역 정의됨
+
+// 전역 탭 전환 함수 (즉시 사용 가능)
+window.sw = function(n) {
+  var ns=['dash','pts','reg','upl','cfg'];
+  document.querySelectorAll('.tab').forEach(function(t,i){t.classList.toggle('on',ns[i]===n);});
+  document.querySelectorAll('.sec').forEach(function(s){s.classList.remove('on');});
+  document.getElementById(n).classList.add('on');
+};
+
+var t = new Date();
+document.getElementById('dtxt').textContent = t.getFullYear()+'년 '+(t.getMonth()+1)+'월 '+t.getDate()+'일';
+</script>
+</body>
+</html>
